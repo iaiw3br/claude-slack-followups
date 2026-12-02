@@ -825,18 +825,36 @@ export const register: Register = (on) => {
                 <Text color="error">{collapsed ? String(late) : `${late} overdue`}</Text>
               ))}
             {collapsed && hasNew && <Text color="claude">●</Text>}
-            <Button key={`ga-${g.epicKey}`} plain label="+" onPress={() => setView($, { formOpen: true, formEpic: g.epicKey, formSlack: '', formComment: '', error: null })} />
+            <Box flexShrink={0} paddingX="xs">
+              <Button key={`ga-${g.epicKey}`} plain onPress={() => setView($, { formOpen: true, formEpic: g.epicKey, formSlack: '', formComment: '', error: null })}>
+                <Text size="heading" weight="regular">
+                  +
+                </Text>
+              </Button>
+            </Box>
           </Box>
           {!collapsed && g.items.map(row)}
         </Box>
       )
     })
 
+    /** A collapsible section header: a larger title, tinted only under the pointer. */
+    const section = (key: string, title: string, open: boolean, toggle: () => unknown, subtitle?: string) => (
+      <Box key={`sec-${key}`} flexDirection="column" paddingY="sm" hover={{ backgroundColor: HOVER_BG }}>
+        <Button key={key} plain onPress={toggle}>
+          <Text size="heading">
+            {open ? '▾' : '▸'} {title}
+          </Text>
+        </Button>
+        {subtitle ? <Text dimColor>{subtitle}</Text> : null}
+      </Box>
+    )
+
     // ---- closed
     const closed = d.items.filter((i) => i.doneAt !== null).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0))
     const closedList = closed.length ? (
       <Box flexDirection="column">
-        <Button key="closed" plain label={`${v.showClosed ? '▾' : '▸'} Closed (${closed.length})`} onPress={() => setView($, { showClosed: !v.showClosed })} />
+        {section('closed', `Closed (${closed.length})`, v.showClosed, () => setView($, { showClosed: !v.showClosed }))}
         {v.showClosed &&
           [...new Set(closed.map((i) => i.epicKey))].map((epic) => (
             <Box key={`clg-${epic}`} flexDirection="column" paddingLeft={2}>
@@ -871,9 +889,15 @@ export const register: Register = (on) => {
     const saveSettings = (patch: Partial<Data['settings']>) => mutate($, (x) => ({ ...x, settings: { ...x.settings, ...patch } }))
     const settings = (
       <Box flexDirection="column">
-        <Button key="settings" plain label={`${v.showSettings ? '▾' : '▸'} Settings`} onPress={() => setView($, { showSettings: !v.showSettings })} />
+        {section(
+          'settings',
+          'Settings',
+          v.showSettings,
+          () => setView($, { showSettings: !v.showSettings }),
+          `${s.checkEnabled ? `Threads every ${s.minutes} min` : 'Thread check off'} · Jira ${d.jiraSite ? 'connected' : 'not connected'}`,
+        )}
         {v.showSettings && (
-          <Box flexDirection="column" paddingLeft={2}>
+          <Box flexDirection="column" paddingLeft={2} paddingTop="sm" rowGap="sm">
             <Text bold>Thread check</Text>
             <Box flexDirection="row" columnGap={1} flexWrap="wrap">
               <Button key="s-on" label={s.checkEnabled ? 'On' : 'Off'} onPress={() => saveSettings({ checkEnabled: !s.checkEnabled })} />
@@ -903,7 +927,9 @@ export const register: Register = (on) => {
               {found.slack ? ` · ${found.slack}` : ''}
             </Text>
             {d.meta.lastError && <Text color="error">{d.meta.lastError}</Text>}
-            <Text bold>Inbox</Text>
+            <Box marginTop="sm">
+              <Text bold>Inbox</Text>
+            </Box>
             <Input
               key="s-emoji"
               label="Reaction"
@@ -929,7 +955,9 @@ export const register: Register = (on) => {
                 />
               </Box>
             ))}
-            <Text bold>Jira</Text>
+            <Box marginTop="sm">
+              <Text bold>Jira</Text>
+            </Box>
             <Text dimColor>{d.jiraSite ? `${d.jiraSite} via ${found.jira ?? 'the Atlassian connector'}` : 'Found through the Atlassian connector once a Jira key is used'}</Text>
             {d.jiraError && <Text color="error">{d.jiraError}</Text>}
           </Box>
@@ -948,7 +976,7 @@ export const register: Register = (on) => {
         )}
         {inbox}
         {groups.length === 0 && <Text dimColor>No open follow-ups.</Text>}
-        {epicList}
+        {epicList.length > 0 && <Box flexDirection="column">{epicList}</Box>}
         {closedList}
         {settings}
       </Box>
