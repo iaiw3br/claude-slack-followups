@@ -1,0 +1,5 @@
+{
+  "name": "claude-slack-followups",
+  "owner": { "name": "iaiw3br" },
+  "plugins": [{ "name": "slack-followups", "source": "./" }]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "slack-followups",
+  "version": "0.1.0",
+  "description": "Slack thread follow-ups grouped by Jira epic, with reminders, new-reply checks and a reaction inbox",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "iaiw3br"
+  }
+}
